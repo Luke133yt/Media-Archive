@@ -17,14 +17,23 @@ class ImportResult {
 }
 
 class AppState extends ChangeNotifier {
+  /// Ogni quanti avvii viene ricontrollato il catalogo streaming del paese.
+  static const streamingRefreshLaunches = 10;
+  static const _streamingCacheKey = 'streamingProviders';
+
   List<MediaItem> items = [];
   List<String> formats = List.of(defaultFormats);
   String apiKey = '';
   String appLanguage = 'en';
   String tmdbLang = 'it-IT';
   String mediaLanguage = 'Italiano';
+  String streamingCountry = 'IT';
+  String retroTvUrl = 'http://127.0.0.1:7777';
+  String retroTvPath = '';
   bool reduceResources = false;
   bool darkTheme = true;
+  int launchCount = 0;
+  Map<String, dynamic> _streamingCache = {};
 
   late SharedPreferences _p;
 
@@ -36,10 +45,28 @@ class AppState extends ChangeNotifier {
     reduceResources = _p.getBool('reduceResources') ?? false;
     darkTheme = _p.getBool('darkTheme') ?? true;
 
+    launchCount = (_p.getInt('launchCount') ?? 0) + 1;
+    await _p.setInt('launchCount', launchCount);
+
     final sysCode = ui.PlatformDispatcher.instance.locale.languageCode;
     tmdbLang = _p.getString('tmdbLang') ?? _defaultTmdbLang(sysCode);
     mediaLanguage =
         _p.getString('mediaLanguage') ?? languageNameFromCode(sysCode);
+    streamingCountry = _p.getString('streamingCountry') ??
+        _defaultCountryFromLanguage(tmdbLang);
+    retroTvUrl = _p.getString('retroTvUrl') ?? 'http://127.0.0.1:7777';
+    retroTvPath = _p.getString('retroTvPath') ?? '';
+
+    final rawCache = _p.getString(_streamingCacheKey);
+    if (rawCache != null && rawCache.isNotEmpty) {
+      try {
+        _streamingCache =
+            Map<String, dynamic>.from(jsonDecode(rawCache) as Map);
+      } catch (e) {
+        debugPrint('Errore lettura cache streaming: $e');
+      }
+    }
+    _pruneStreamingCache();
 
     final f = _p.getStringList('formats');
     if (f != null && f.isNotEmpty) formats = f;
@@ -69,6 +96,23 @@ class AppState extends ChangeNotifier {
     return m[code] ?? 'en-US';
   }
 
+  String _defaultCountryFromLanguage(String lang) {
+    final parts = lang.split(RegExp(r'[-_]'));
+    if (parts.length >= 2 && parts[1].length == 2) {
+      return parts[1].toUpperCase();
+    }
+    const m = {
+      'it': 'IT',
+      'en': 'US',
+      'fr': 'FR',
+      'de': 'DE',
+      'es': 'ES',
+      'pt': 'BR',
+      'ja': 'JP',
+    };
+    return m[parts.first.toLowerCase()] ?? 'US';
+  }
+
   Future<void> _save() async {
     await _p.setString(
         'items', jsonEncode(items.map((e) => e.toJson()).toList()));
@@ -77,8 +121,12 @@ class AppState extends ChangeNotifier {
     await _p.setString('appLanguage', appLanguage);
     await _p.setString('tmdbLang', tmdbLang);
     await _p.setString('mediaLanguage', mediaLanguage);
+    await _p.setString('streamingCountry', streamingCountry);
+    await _p.setString('retroTvUrl', retroTvUrl);
+    await _p.setString('retroTvPath', retroTvPath);
     await _p.setBool('reduceResources', reduceResources);
     await _p.setBool('darkTheme', darkTheme);
+    await _saveStreamingCache();
   }
 
   void _commit() {
@@ -86,8 +134,80 @@ class AppState extends ChangeNotifier {
     _save();
   }
 
-  TmdbClient? get tmdb =>
-      apiKey.trim().isEmpty ? null : TmdbClient(apiKey.trim(), tmdbLang);
+  TmdbClient? get tmdb => apiKey.trim().isEmpty
+      ? null
+      : TmdbClient(apiKey.trim(), tmdbLang, country: streamingCountry);
+
+  // ---------- Cache piattaforme streaming ----------
+
+  String _cacheKey(int tmdbId, String type) =>
+      '$type:$tmdbId:${streamingCountry.toLowerCase()}';
+
+  /// Restituisce i provider in cache solo se appartengono al paese scelto e
+  /// sono stati verificati negli ultimi [streamingRefreshLaunches] avvii.
+  WatchProvidersResult? cachedProviders(int tmdbId, String type) {
+    final entry = _streamingCache[_cacheKey(tmdbId, type)];
+    if (entry is! Map) return null;
+    final country = (entry['country'] ?? '').toString().toUpperCase();
+    if (country != streamingCountry.toUpperCase()) return null;
+    final checkedAtLaunch = (entry['launch'] as num?)?.toInt() ?? 0;
+    if (launchCount - checkedAtLaunch >= streamingRefreshLaunches) return null;
+    final providers = <WatchProviderInfo>[];
+    for (final p in (entry['providers'] as List? ?? const [])) {
+      if (p is! Map) continue;
+      providers.add(WatchProviderInfo(
+        id: (p['id'] as num?)?.toInt() ?? 0,
+        name: (p['name'] ?? '').toString(),
+        logoPath: p['logoPath'] as String?,
+        offerType: (p['offerType'] ?? 'flatrate').toString(),
+      ));
+    }
+    return WatchProvidersResult(
+      country: country,
+      justWatchUrl: entry['link']?.toString(),
+      providers: providers,
+    );
+  }
+
+  Future<void> cacheProviders(
+      int tmdbId, String type, WatchProvidersResult result) async {
+    _streamingCache[_cacheKey(tmdbId, type)] = {
+      'country': result.country.toUpperCase(),
+      'link': result.justWatchUrl,
+      'launch': launchCount,
+      'providers': [
+        for (final p in result.providers)
+          {
+            'id': p.id,
+            'name': p.name,
+            'logoPath': p.logoPath,
+            'offerType': p.offerType,
+          },
+      ],
+    };
+    await _saveStreamingCache();
+  }
+
+  Future<void> _saveStreamingCache() async {
+    try {
+      await _p.setString(_streamingCacheKey, jsonEncode(_streamingCache));
+    } catch (e) {
+      debugPrint('Errore salvataggio cache streaming: $e');
+    }
+  }
+
+  /// Al decimo avvio elimina le verifiche vecchie: alla prossima apertura del
+  /// titolo i provider vengono richiesti di nuovo a TMDB.
+  void _pruneStreamingCache() {
+    if (launchCount % streamingRefreshLaunches != 0) return;
+    _streamingCache.removeWhere((key, value) {
+      if (value is! Map) return true;
+      final country = (value['country'] ?? '').toString().toUpperCase();
+      final checkedAtLaunch = (value['launch'] as num?)?.toInt() ?? 0;
+      return country != streamingCountry.toUpperCase() ||
+          launchCount - checkedAtLaunch >= streamingRefreshLaunches;
+    });
+  }
 
   MediaItem? byId(String id) {
     for (final i in items) {
@@ -143,6 +263,9 @@ class AppState extends ChangeNotifier {
     String? appLanguage,
     String? lang,
     String? mediaLang,
+    String? country,
+    String? retroUrl,
+    String? retroPath,
     bool? reduceResources,
     bool? darkTheme,
   }) {
@@ -153,6 +276,13 @@ class AppState extends ChangeNotifier {
     }
     if (lang != null) tmdbLang = lang;
     if (mediaLang != null) mediaLanguage = mediaLang;
+    if (country != null && country.toUpperCase() != streamingCountry) {
+      streamingCountry = country.toUpperCase();
+      // I provider del paese precedente non valgono più.
+      _streamingCache.clear();
+    }
+    if (retroUrl != null) retroTvUrl = retroUrl;
+    if (retroPath != null) retroTvPath = retroPath;
     if (reduceResources != null) this.reduceResources = reduceResources;
     if (darkTheme != null) this.darkTheme = darkTheme;
     _commit();

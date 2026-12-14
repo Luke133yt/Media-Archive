@@ -195,13 +195,15 @@ class _TmdbInfoPageState extends State<TmdbInfoPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              StreamingSection(
-                title: m.title,
-                type: m.type,
-                tmdbId: m.tmdbId,
-                tmdb: state.tmdb,
-              ),
+              if (m.tmdbId != null) ...[
+                const SizedBox(height: 12),
+                StreamingSection(
+                  title: m.title,
+                  type: m.type,
+                  tmdbId: m.tmdbId,
+                  tmdb: state.tmdb,
+                ),
+              ],
               if (m.tagline.isNotEmpty || m.overview.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 GlassCard(

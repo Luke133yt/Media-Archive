@@ -50,24 +50,27 @@ class StreamingLinks {
     Uri? trailerUri,
   }) {
     final encoded = Uri.encodeComponent(title);
-    final stremioType = type == 'tv' ? 'series' : 'movie';
+    final mediaType = type == 'tv' ? 'series' : 'movie';
     final stremioId = imdbId?.isNotEmpty == true
         ? imdbId!
         : (tmdbId == null ? null : 'tmdb:$tmdbId');
+
+    // Nuvio registra lo schema `nuvio://`: apriamo direttamente la scheda del
+    // titolo nell'app, senza passare da IMDb o dal sito web.
+    final nuvioUri = Uri.parse(
+      imdbId?.isNotEmpty == true
+          ? 'nuvio://$mediaType/$imdbId'
+          : (tmdbId != null
+              ? 'nuvio://tmdb/$mediaType/$tmdbId'
+              : 'https://nuvio.tv'),
+    );
+
     final targets = <StreamingTarget>[
       StreamingTarget(
         id: 'nuvio',
         label: 'Nuvio',
         alwaysAvailable: true,
-        // Nuvio non espone uno schema pubblico stabile: apriamo la scheda titolo
-        // (IMDb/TMDB) così resta banale cercarlo nell’app con gli addon installati.
-        uri: Uri.parse(
-          imdbId != null && imdbId.isNotEmpty
-              ? 'https://www.imdb.com/title/$imdbId/'
-              : (tmdbId == null
-                  ? 'https://nuvio.wiki/integrations/addons'
-                  : 'https://www.themoviedb.org/${type == 'tv' ? 'tv' : 'movie'}/$tmdbId'),
-        ),
+        uri: nuvioUri,
       ),
       StreamingTarget(
         id: 'stremio',
@@ -76,7 +79,7 @@ class StreamingLinks {
         uri: Uri.parse(
           stremioId == null
               ? 'https://www.stremio.com/downloads'
-              : 'stremio:///detail/$stremioType/$stremioId',
+              : 'stremio:///detail/$mediaType/$stremioId',
         ),
       ),
     ];
@@ -155,23 +158,8 @@ class StreamingLinks {
       }
     }
 
-    // Fallback utili anche senza dati JustWatch.
-    for (final entry in {
-      'YouTube': known['youtube']!(encoded),
-      'Netflix': known['netflix']!(encoded),
-      'Amazon Prime Video': known['amazon prime video']!(encoded),
-      'Disney+': known['disney plus']!(encoded),
-    }.entries) {
-      final id = 'fallback-${entry.key.toLowerCase().replaceAll(' ', '-')}';
-      if (seen.add(id)) {
-        targets.add(StreamingTarget(
-          id: id,
-          label: entry.key,
-          uri: entry.value,
-        ));
-      }
-    }
-
+    // Nessun elenco di fallback: le piattaforme compaiono solo se TMDB le
+    // segnala nel catalogo del paese selezionato. Nuvio e Stremio restano.
     return targets;
   }
 }

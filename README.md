@@ -30,7 +30,8 @@ These screenshots show the app with sample data. Avoid adding personal notes, ba
 - Add or edit titles manually, including titles without a TMDB match. Replace a linked title or refresh its information later.
 - Browse a title's available TMDB poster and backdrop gallery; choose a local cover image when you prefer one.
 - Open a dedicated TMDB info page from an actor's filmography (separate from your physical copy).
-- Watch trailers and jump to streaming platforms (Nuvio, Stremio, Netflix, Prime Video, YouTube and others via TMDB/JustWatch).
+- Watch trailers and jump to streaming platforms. Pick your country in **Settings → Streaming**: suggestions follow that country's TMDB/JustWatch catalogue, are rechecked every 10 launches, and only appear for titles verified on TMDB. Nuvio and Stremio open the title directly in their app.
+- **RetroTV integration (desktop):** start and stop the local RetroTV server from the in-app page, or let Media Archive download the latest RetroTV release, and watch its web TV in the integrated Chromium (WebView2) browser. On phones and the web, open an already-running RetroTV server instead.
 - Optional **Stremio / Nuvio addon** (`stremio_addon/`) that lists your physical collection and flags owned titles with format (DVD, Blu-ray, VHS…).
 - Track physical formats such as DVD, Blu-ray, VHS, LaserDisc, HD-DVD, CED and custom formats.
 - Save region, language, price, barcode, notes, personal review and half-star rating; rate physical copy quality with half-disc steps.

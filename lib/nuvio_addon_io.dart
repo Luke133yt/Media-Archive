@@ -151,7 +151,7 @@ class NuvioAddonServer {
 
   Map<String, dynamic> _manifest() => {
         'id': 'com.luke133yt.mediaarchive',
-        'version': '1.13.0',
+        'version': '1.14.0',
         'name': 'Media Archive',
         'description':
             'Collezione di media fisici (DVD, Blu-ray, VHS…). Mostra se un titolo è nel tuo archivio e con quale supporto.',

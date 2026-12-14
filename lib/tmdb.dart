@@ -16,9 +16,25 @@ class TmdbException implements Exception {
 class TmdbClient {
   final String key;
   final String lang;
-  TmdbClient(this.key, this.lang);
+
+  /// Paese usato per il catalogo streaming (ISO 3166-1, es. `IT`).
+  /// Se vuoto viene ricavato dalla lingua TMDB.
+  final String country;
+
+  TmdbClient(this.key, this.lang, {String? country})
+      : country = (country ?? '').trim().toUpperCase();
 
   static const _base = 'https://api.themoviedb.org/3';
+
+  @override
+  bool operator ==(Object other) =>
+      other is TmdbClient &&
+      other.key == key &&
+      other.lang == lang &&
+      other.country == country;
+
+  @override
+  int get hashCode => Object.hash(key, lang, country);
 
   bool get _isBearer => key.length > 60;
 
@@ -240,6 +256,7 @@ class TmdbClient {
   }
 
   String get countryCode {
+    if (country.length == 2) return country;
     final parts = lang.split(RegExp(r'[-_]'));
     if (parts.length >= 2 && parts[1].length == 2) {
       return parts[1].toUpperCase();
@@ -292,12 +309,9 @@ class TmdbClient {
     final j = await _get('/$type/$id/watch/providers');
     final results = (j['results'] as Map?) ?? const {};
     final country = countryCode;
-    Map? entry = results[country] as Map?;
-    entry ??= results['US'] as Map?;
-    entry ??= results['IT'] as Map?;
-    if (entry == null && results.isNotEmpty) {
-      entry = results.values.first as Map?;
-    }
+    // Solo il paese scelto dall'utente: nessun fallback a US/IT, altrimenti
+    // suggeriremmo piattaforme che non hanno il titolo nel suo catalogo.
+    final entry = results[country] as Map?;
     if (entry == null) {
       return WatchProvidersResult(country: country);
     }

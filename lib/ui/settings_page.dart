@@ -10,6 +10,7 @@ import '../io_service.dart';
 import '../models.dart';
 import '../nuvio_addon.dart';
 import '../store.dart';
+import '../streaming_countries.dart';
 import '../tmdb.dart';
 import '../update_service.dart';
 import 'format_icon.dart';
@@ -723,6 +724,48 @@ class _SettingsPageState extends State<SettingsPage> {
         ),
         const SizedBox(height: 12),
         GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionTitle('Streaming'),
+              Text(
+                'Scegli il paese in cui vivi: TMDB mostrerà solo le piattaforme '
+                'che hanno davvero il titolo nel catalogo di quel paese. '
+                'Nuvio e Stremio restano sempre disponibili per i titoli '
+                'verificati su TMDB.',
+                style: TextStyle(
+                    color: adaptiveTextColor(context, opacity: .7),
+                    fontSize: 13),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: streamingCountries.containsKey(s.streamingCountry)
+                    ? s.streamingCountry
+                    : 'IT',
+                isExpanded: true,
+                menuMaxHeight: 420,
+                decoration: InputDecoration(
+                  labelText: AppStrings.translate('Paese dello streaming'),
+                  helperText: AppStrings.translate(
+                      'Le disponibilità vengono ricontrollate ogni 10 avvii'),
+                ),
+                items: [
+                  for (final entry in sortedStreamingCountries())
+                    DropdownMenuItem(
+                      value: entry.key,
+                      child: Text('${entry.value} (${entry.key})',
+                          localize: false),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value != null) s.updateSettings(country: value);
+                },
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        GlassCard(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           child: SwitchListTile(
             secondary: Icon(s.darkTheme ? Icons.dark_mode : Icons.light_mode),
@@ -985,7 +1028,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 20),
         Center(
           child: Text(
-            'Media Archive 1.13\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
+            'Media Archive 1.14\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: adaptiveTextColor(context, opacity: .38), fontSize: 11),

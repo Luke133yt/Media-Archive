@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 
 import '../localization.dart' show Text;
 import '../models.dart';
+import '../store.dart';
 import '../streaming.dart';
 import '../tmdb.dart';
 import 'glass.dart';
@@ -50,31 +52,38 @@ class _StreamingSectionState extends State<StreamingSection> {
   Future<_StreamingData> _load() async {
     final tmdb = widget.tmdb;
     final id = widget.tmdbId;
-    if (tmdb == null || id == null) {
-      return _StreamingData(
-        targets: StreamingLinks.buildTargets(
-          title: widget.title,
-          type: widget.type,
-          tmdbId: id,
-        ),
-      );
+    final state = context.read<AppState>();
+    if (id == null) {
+      return const _StreamingData(targets: []);
     }
+
     List<TmdbVideo> videos = const [];
     WatchProvidersResult? providers;
     String? imdb;
-    try {
-      videos = await tmdb.videos(id, widget.type);
-    } catch (_) {}
-    try {
-      providers = await tmdb.watchProviders(id, widget.type);
-    } catch (_) {}
-    try {
-      imdb = await tmdb.imdbId(id, widget.type);
-    } catch (_) {}
+
+    // Prima la cache locale: TMDB viene interrogato di nuovo solo ogni
+    // [AppState.streamingRefreshLaunches] avvii (impostazione predefinita: 10).
+    providers = state.cachedProviders(id, widget.type);
+    if (tmdb != null) {
+      if (providers == null) {
+        try {
+          providers = await tmdb.watchProviders(id, widget.type);
+          await state.cacheProviders(id, widget.type, providers);
+        } catch (_) {}
+      }
+      try {
+        videos = await tmdb.videos(id, widget.type);
+      } catch (_) {}
+      try {
+        imdb = await tmdb.imdbId(id, widget.type);
+      } catch (_) {}
+    }
+
     final trailer = StreamingLinks.youtubeTrailer(videos);
     return _StreamingData(
       trailer: trailer,
       trailerName: videos.isEmpty ? null : videos.first.name,
+      country: state.streamingCountry,
       targets: StreamingLinks.buildTargets(
         title: widget.title,
         type: widget.type,
@@ -98,6 +107,8 @@ class _StreamingSectionState extends State<StreamingSection> {
 
   @override
   Widget build(BuildContext context) {
+    // Titoli non verificati su TMDB: niente suggerimenti di streaming.
+    if (widget.tmdbId == null) return const SizedBox.shrink();
     return FutureBuilder<_StreamingData>(
       future: _future,
       builder: (context, snapshot) {
@@ -153,8 +164,8 @@ class _StreamingSectionState extends State<StreamingSection> {
                     const SizedBox(height: 12),
                     Text(
                       data != null && data.availableCount > 0
-                          ? 'Disponibile su ${data.availableCount} piattaforme (JustWatch/TMDB). Nuvio e Stremio restano sempre disponibili.'
-                          : 'Nuvio e Stremio sono sempre disponibili. Le altre piattaforme aprono la ricerca del titolo.',
+                          ? 'Disponibile su ${data.availableCount} piattaforme in ${data.country} (JustWatch/TMDB). Nuvio e Stremio restano sempre disponibili.'
+                          : 'Nessuna piattaforma trovata in ${data?.country ?? '—'} su TMDB. Nuvio e Stremio restano sempre disponibili.',
                       style: TextStyle(
                         color: adaptiveTextColor(context, opacity: .65),
                         fontSize: 12,
@@ -186,12 +197,14 @@ class _StreamingSectionState extends State<StreamingSection> {
 class _StreamingData {
   final Uri? trailer;
   final String? trailerName;
+  final String country;
   final List<StreamingTarget> targets;
   final int availableCount;
 
   const _StreamingData({
     this.trailer,
     this.trailerName,
+    this.country = '—',
     required this.targets,
     this.availableCount = 0,
   });

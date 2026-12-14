@@ -213,6 +213,29 @@ class AppStrings {
     'Botteghino': 'Box office',
     'Recensioni (TMDB)': 'Reviews (TMDB)',
     'Creato da': 'Created by',
+    'Paese dello streaming': 'Streaming country',
+    'Le disponibilità vengono ricontrollate ogni 10 avvii':
+        'Availability is rechecked every 10 launches',
+    'Streaming': 'Streaming',
+    'Server RetroTV': 'RetroTV server',
+    'Avvia server': 'Start server',
+    'Apri RetroTV': 'Open RetroTV',
+    'Installa / aggiorna RetroTV': 'Install / update RetroTV',
+    'Scegli cartella': 'Choose folder',
+    'Apri un indirizzo': 'Open an address',
+    'Indirizzo IP o dominio': 'IP address or domain',
+    'Apri browser integrato': 'Open integrated browser',
+    'Browser esterno': 'External browser',
+    'Usa 127.0.0.1': 'Use 127.0.0.1',
+    'Tutti i passaggi per eseguirlo': 'All the steps to run it',
+    'Release RetroTV': 'RetroTV releases',
+    'Guida RetroTV': 'RetroTV guide',
+    'Log server': 'Server log',
+    'Avvio in corso…': 'Starting…',
+    'Scarica RetroTV se manca e avvia node server.js':
+        'Download RetroTV if needed and start node server.js',
+    'Ricarica': 'Reload',
+    'Apri nel browser esterno': 'Open in external browser',
   };
 
   static String translate(String value) {
