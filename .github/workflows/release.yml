@@ -84,6 +84,11 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Set up Java 21 for Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
       - name: Verify release tag matches pubspec version
         run: |
           version="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | cut -d+ -f1)"
