@@ -50,5 +50,9 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="stremio"/>
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="crtodi"/>
+        </intent>
     </queries>
 </manifest>

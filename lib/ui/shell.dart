@@ -1,16 +1,13 @@
-import 'dart:ui' show AppExitResponse;
-
 import 'package:flutter/material.dart' hide Text;
 import '../localization.dart' show Text;
 
 import 'add_page.dart';
 import 'crt_icon.dart';
+import 'crtodi_page.dart';
 import 'glass.dart';
 import 'library_page.dart';
 import 'movie_night_page.dart';
-import 'retrotv_page.dart';
 import 'settings_page.dart';
-import '../retrotv_service.dart';
 import '../update_service.dart';
 
 class Shell extends StatefulWidget {
@@ -22,29 +19,13 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int _index = 0;
-  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
-    // Se il server RetroTV è stato avviato da qui, chiuderlo con l'app.
-    _lifecycle = AppLifecycleListener(
-      onExitRequested: () async {
-        if (RetroTvServer.instance.isRunning) {
-          await RetroTvServer.instance.stop();
-        }
-        return AppExitResponse.exit;
-      },
-    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) UpdateService.checkAndPrompt(context);
     });
-  }
-
-  @override
-  void dispose() {
-    _lifecycle.dispose();
-    super.dispose();
   }
 
   void _add() => Navigator.of(context)
@@ -59,7 +40,7 @@ class _ShellState extends State<Shell> {
         LibraryPage(isActive: _index == 0),
         const SettingsPage(),
         const MovieNightPage(),
-        const RetroTvPage(),
+        const CrtodiPage(),
       ],
     );
 
@@ -106,7 +87,7 @@ class _ShellState extends State<Shell> {
                     NavigationRailDestination(
                       icon: CrtSmiley(size: 24),
                       selectedIcon: CrtSmiley(size: 26),
-                      label: Text('RetroTV'),
+                      label: Text('CRTodi'),
                     ),
                   ],
                 ),
@@ -156,7 +137,7 @@ class _ShellState extends State<Shell> {
                 NavigationDestination(
                   icon: CrtSmiley(size: 24),
                   selectedIcon: CrtSmiley(size: 26),
-                  label: 'RetroTV',
+                  label: 'CRTodi',
                 ),
               ],
             ),

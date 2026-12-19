@@ -1028,7 +1028,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 20),
         Center(
           child: Text(
-            'Media Archive 1.14\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
+            'Media Archive 1.15\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: adaptiveTextColor(context, opacity: .38), fontSize: 11),

@@ -30,8 +30,8 @@ These screenshots show the app with sample data. Avoid adding personal notes, ba
 - Add or edit titles manually, including titles without a TMDB match. Replace a linked title or refresh its information later.
 - Browse a title's available TMDB poster and backdrop gallery; choose a local cover image when you prefer one.
 - Open a dedicated TMDB info page from an actor's filmography (separate from your physical copy).
-- Watch trailers and jump to streaming platforms. Pick your country in **Settings → Streaming**: suggestions follow that country's TMDB/JustWatch catalogue, are rechecked every 10 launches, and only appear for titles verified on TMDB. Nuvio and Stremio open the title directly in their app.
-- **RetroTV integration (desktop):** start and stop the local RetroTV server from the in-app page, or let Media Archive download the latest RetroTV release, and watch its web TV in the integrated Chromium (WebView2) browser. On phones and the web, open an already-running RetroTV server instead.
+- Watch trailers and jump to streaming platforms. Pick your country in **Settings → Streaming**: suggestions follow that country's TMDB/JustWatch catalogue, are rechecked every 10 launches, and only appear for titles verified on TMDB. **Nuvio** and **Stremio** open the title directly in their app, **CRTodi** opens the app if installed (otherwise its GitHub releases page), and **Kodi** is always listed alongside them.
+- **CRTodi:** a dedicated in-app section sponsors **CRTodi**, the open-source Kodi alternative with a CRT soul. It highlights its features (Kodi video add-ons, CRT/VHS filters, YourTV/GuideTV, Trakt/TMDB/LiveTV, history sync and multi-platform support) and offers a one-tap **Open CRTodi** button that launches the app if already installed or opens the GitHub releases page, plus links to the repository and releases.
 - Optional **Stremio / Nuvio addon** (`stremio_addon/`) that lists your physical collection and flags owned titles with format (DVD, Blu-ray, VHS…).
 - Track physical formats such as DVD, Blu-ray, VHS, LaserDisc, HD-DVD, CED and custom formats.
 - Save region, language, price, barcode, notes, personal review and half-star rating; rate physical copy quality with half-disc steps.
@@ -191,9 +191,12 @@ lib/
   models.dart           media, cast, reviews and loan data models
   store.dart            application state and local persistence
   tmdb.dart             TMDB API client
+  streaming.dart        streaming targets, deep links and providers
+  streaming_countries.dart  country list and ISO names for streaming
+  crtodi_launcher.dart  opens installed CRTodi or its GitHub releases
   io_service.dart       CSV/JSON/XML import and export
   update_service.dart   GitHub release check and update prompt
-  ui/                   library, editing, settings and Movie Night screens
+  ui/                   library, editing, settings, streaming, CRTodi and Movie Night screens
 installer/
   windows.iss           per-user Windows installer definition
 .github/workflows/

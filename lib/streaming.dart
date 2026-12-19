@@ -82,6 +82,21 @@ class StreamingLinks {
               : 'stremio:///detail/$mediaType/$stremioId',
         ),
       ),
+      // CRTodi e Kodi sono sempre proposti insieme a Nuvio e Stremio.
+      // L'apertura di CRTodi è gestita dall'interfaccia: apre l'app se
+      // installata, altrimenti la pagina delle release GitHub.
+      StreamingTarget(
+        id: 'crtodi',
+        label: 'CRTodi',
+        alwaysAvailable: true,
+        uri: Uri.parse('https://github.com/Luke133yt/CRTodi/releases'),
+      ),
+      StreamingTarget(
+        id: 'kodi',
+        label: 'Kodi',
+        alwaysAvailable: true,
+        uri: Uri.parse('https://kodi.tv/'),
+      ),
     ];
 
     if (trailerUri != null) {
@@ -122,7 +137,13 @@ class StreamingLinks {
           'https://www.microsoft.com/store/search/movies?q=$q'),
     };
 
-    final seen = <String>{'nuvio', 'stremio', 'youtube-trailer'};
+    final seen = <String>{
+      'nuvio',
+      'stremio',
+      'crtodi',
+      'kodi',
+      'youtube-trailer',
+    };
     if (providers != null) {
       for (final p in providers.providers) {
         final key = p.name.toLowerCase().trim();

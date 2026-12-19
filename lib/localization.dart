@@ -217,25 +217,37 @@ class AppStrings {
     'Le disponibilità vengono ricontrollate ogni 10 avvii':
         'Availability is rechecked every 10 launches',
     'Streaming': 'Streaming',
-    'Server RetroTV': 'RetroTV server',
-    'Avvia server': 'Start server',
-    'Apri RetroTV': 'Open RetroTV',
-    'Installa / aggiorna RetroTV': 'Install / update RetroTV',
-    'Scegli cartella': 'Choose folder',
-    'Apri un indirizzo': 'Open an address',
-    'Indirizzo IP o dominio': 'IP address or domain',
-    'Apri browser integrato': 'Open integrated browser',
-    'Browser esterno': 'External browser',
-    'Usa 127.0.0.1': 'Use 127.0.0.1',
-    'Tutti i passaggi per eseguirlo': 'All the steps to run it',
-    'Release RetroTV': 'RetroTV releases',
-    'Guida RetroTV': 'RetroTV guide',
-    'Log server': 'Server log',
-    'Avvio in corso…': 'Starting…',
-    'Scarica RetroTV se manca e avvia node server.js':
-        'Download RetroTV if needed and start node server.js',
-    'Ricarica': 'Reload',
-    'Apri nel browser esterno': 'Open in external browser',
+    'Impossibile aprire CRTodi.': 'Could not open CRTodi.',
+    'L’alternativa a Kodi con l’anima CRT':
+        'The Kodi alternative with a CRT soul',
+    'CRTodi è il media center open source di Luke133: esegue gli '
+            'add-on video di Kodi con un’interfaccia moderna in stile '
+            'Nuvio / Stremio e trasforma la tua libreria in una TV '
+            'personale in stile CRT.':
+        'CRTodi is Luke133\'s open-source media centre: it runs Kodi video '
+            'add-ons with a modern Nuvio / Stremio style interface and turns '
+            'your library into a personal CRT-style TV.',
+    'Add-on video di Kodi con player moderno, filtri CRT e VHS':
+        'Kodi video add-ons with a modern player and CRT / VHS filters',
+    'YourTV e GuideTV: canali personali, pubblicità e guida EPG':
+        'YourTV and GuideTV: personal channels, adverts and EPG guide',
+    'Trakt, TMDB, LiveTV e sincronizzazione della cronologia':
+        'Trakt, TMDB, LiveTV and history sync between devices',
+    'Android, Android TV / Google TV / Fire TV, Windows, '
+            'Linux, macOS e iOS':
+        'Android, Android TV / Google TV / Fire TV, Windows, '
+            'Linux, macOS and iOS',
+    'Apri CRTodi': 'Open CRTodi',
+    'Apre l’app se è già installata sul dispositivo, altrimenti '
+            'la pagina delle release GitHub.':
+        'Opens the app if it is already installed, otherwise '
+            'the GitHub releases page.',
+    'Release CRTodi': 'CRTodi releases',
+    'Repository CRTodi': 'CRTodi repository',
+    'CRTodi e Kodi sono disponibili come piattaforme in ogni '
+            'scheda verificata su TMDB, insieme a Nuvio e Stremio.':
+        'CRTodi and Kodi are available as platforms on every '
+            'TMDB-verified title, alongside Nuvio and Stremio.',
   };
 
   static String translate(String value) {

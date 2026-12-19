@@ -28,8 +28,6 @@ class AppState extends ChangeNotifier {
   String tmdbLang = 'it-IT';
   String mediaLanguage = 'Italiano';
   String streamingCountry = 'IT';
-  String retroTvUrl = 'http://127.0.0.1:7777';
-  String retroTvPath = '';
   bool reduceResources = false;
   bool darkTheme = true;
   int launchCount = 0;
@@ -54,8 +52,6 @@ class AppState extends ChangeNotifier {
         _p.getString('mediaLanguage') ?? languageNameFromCode(sysCode);
     streamingCountry = _p.getString('streamingCountry') ??
         _defaultCountryFromLanguage(tmdbLang);
-    retroTvUrl = _p.getString('retroTvUrl') ?? 'http://127.0.0.1:7777';
-    retroTvPath = _p.getString('retroTvPath') ?? '';
 
     final rawCache = _p.getString(_streamingCacheKey);
     if (rawCache != null && rawCache.isNotEmpty) {
@@ -122,8 +118,6 @@ class AppState extends ChangeNotifier {
     await _p.setString('tmdbLang', tmdbLang);
     await _p.setString('mediaLanguage', mediaLanguage);
     await _p.setString('streamingCountry', streamingCountry);
-    await _p.setString('retroTvUrl', retroTvUrl);
-    await _p.setString('retroTvPath', retroTvPath);
     await _p.setBool('reduceResources', reduceResources);
     await _p.setBool('darkTheme', darkTheme);
     await _saveStreamingCache();
@@ -264,8 +258,6 @@ class AppState extends ChangeNotifier {
     String? lang,
     String? mediaLang,
     String? country,
-    String? retroUrl,
-    String? retroPath,
     bool? reduceResources,
     bool? darkTheme,
   }) {
@@ -281,8 +273,6 @@ class AppState extends ChangeNotifier {
       // I provider del paese precedente non valgono più.
       _streamingCache.clear();
     }
-    if (retroUrl != null) retroTvUrl = retroUrl;
-    if (retroPath != null) retroTvPath = retroPath;
     if (reduceResources != null) this.reduceResources = reduceResources;
     if (darkTheme != null) this.darkTheme = darkTheme;
     _commit();

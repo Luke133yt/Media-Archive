@@ -63,6 +63,7 @@
 	<array>
 		<string>nuvio</string>
 		<string>stremio</string>
+		<string>crtodi</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

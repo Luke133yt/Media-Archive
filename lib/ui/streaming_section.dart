@@ -2,11 +2,13 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 
+import '../crtodi_launcher.dart';
 import '../localization.dart' show Text;
 import '../models.dart';
 import '../store.dart';
 import '../streaming.dart';
 import '../tmdb.dart';
+import 'crt_icon.dart';
 import 'glass.dart';
 
 class StreamingSection extends StatefulWidget {
@@ -97,7 +99,10 @@ class _StreamingSectionState extends State<StreamingSection> {
   }
 
   Future<void> _open(StreamingTarget target) async {
-    final ok = await StreamingLinks.open(target.uri);
+    // CRTodi: apre l'app se è installata, altrimenti le release GitHub.
+    final ok = target.id == 'crtodi'
+        ? await openCrtodiOrReleases()
+        : await StreamingLinks.open(target.uri);
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Impossibile aprire ${target.label}')),
@@ -164,8 +169,8 @@ class _StreamingSectionState extends State<StreamingSection> {
                     const SizedBox(height: 12),
                     Text(
                       data != null && data.availableCount > 0
-                          ? 'Disponibile su ${data.availableCount} piattaforme in ${data.country} (JustWatch/TMDB). Nuvio e Stremio restano sempre disponibili.'
-                          : 'Nessuna piattaforma trovata in ${data?.country ?? '—'} su TMDB. Nuvio e Stremio restano sempre disponibili.',
+                          ? 'Disponibile su ${data.availableCount} piattaforme in ${data.country} (JustWatch/TMDB). Nuvio, Stremio, CRTodi e Kodi restano sempre disponibili.'
+                          : 'Nessuna piattaforma trovata in ${data?.country ?? '—'} su TMDB. Nuvio, Stremio, CRTodi e Kodi restano sempre disponibili.',
                       style: TextStyle(
                         color: adaptiveTextColor(context, opacity: .65),
                         fontSize: 12,
@@ -219,24 +224,33 @@ class _StreamingChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final logo = target.logoUrl;
+    final Widget avatar;
+    if (logo != null) {
+      avatar = ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: CachedNetworkImage(
+          imageUrl: logo,
+          width: 18,
+          height: 18,
+          fit: BoxFit.cover,
+          errorWidget: (_, __, ___) => const Icon(Icons.tv, size: 18),
+        ),
+      );
+    } else if (target.id == 'crtodi') {
+      avatar = const SizedBox(
+        width: 18,
+        height: 18,
+        child: CrtSmiley(size: 18),
+      );
+    } else if (target.id == 'nuvio' ||
+        target.id == 'stremio' ||
+        target.id == 'kodi') {
+      avatar = const Icon(Icons.live_tv_outlined, size: 18);
+    } else {
+      avatar = const Icon(Icons.open_in_new, size: 18);
+    }
     return ActionChip(
-      avatar: logo == null
-          ? Icon(
-              target.id == 'nuvio' || target.id == 'stremio'
-                  ? Icons.live_tv_outlined
-                  : Icons.open_in_new,
-              size: 18,
-            )
-          : ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: CachedNetworkImage(
-                imageUrl: logo,
-                width: 18,
-                height: 18,
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => const Icon(Icons.tv, size: 18),
-              ),
-            ),
+      avatar: avatar,
       label: Text(target.label, localize: false),
       onPressed: onTap,
     );
