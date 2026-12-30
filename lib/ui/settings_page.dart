@@ -643,6 +643,11 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
+    final filterFormats = <String>{
+      ...s.formats,
+      ...s.items.map((e) => e.format),
+    }.where((e) => e.trim().isNotEmpty).toList()
+      ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
       children: [
@@ -1016,6 +1021,53 @@ class _SettingsPageState extends State<SettingsPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SectionTitle('Filtri'),
+              Text(
+                'Scegli quali filtri mostrare nella barra di ricerca dell’archivio. '
+                'I nuovi formati aggiunti compaiono qui automaticamente.',
+                style: TextStyle(
+                    color: adaptiveTextColor(context, opacity: .7),
+                    fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              _filterCheck(s, AppState.filterTypeMovie, 'Film'),
+              _filterCheck(s, AppState.filterTypeTv, 'Serie TV'),
+              _filterCheck(s, AppState.filterLoan, 'In prestito'),
+              _filterCheck(s, AppState.filterNotArchived, 'Non archiviati'),
+              _filterCheck(s, AppState.filterLostMedia, 'Lost Media'),
+              const SizedBox(height: 8),
+              Text(
+                'Formati',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleSmall
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              for (final f in filterFormats)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  secondary: FormatIcon(format: f, size: 24),
+                  title: Text(f, localize: false),
+                  value: s.isFilterEnabled(AppState.filterFormat(f)),
+                  onChanged: (v) =>
+                      s.setFilterEnabled(AppState.filterFormat(f), v ?? false),
+                ),
+              const SizedBox(height: 4),
+              TextButton.icon(
+                onPressed:
+                    s.disabledFilters.isEmpty ? null : s.enableAllFilters,
+                icon: const Icon(Icons.restart_alt),
+                label: const Text('Mostra tutti i filtri'),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        GlassCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               const SectionTitle('Zona pericolosa'),
               OutlinedButton.icon(
                 onPressed: s.items.isEmpty ? null : _clearAll,
@@ -1028,7 +1080,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 20),
         Center(
           child: Text(
-            'Media Archive 1.15\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
+            'Media Archive 1.16\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: adaptiveTextColor(context, opacity: .38), fontSize: 11),
@@ -1052,6 +1104,15 @@ class _SettingsPageState extends State<SettingsPage> {
       ],
     );
   }
+
+  Widget _filterCheck(AppState s, String id, String label) =>
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        title: Text(label),
+        value: s.isFilterEnabled(id),
+        onChanged: (v) => s.setFilterEnabled(id, v ?? false),
+      );
 
   void _addFormat(AppState s) {
     final f = _newFormat.text.trim();

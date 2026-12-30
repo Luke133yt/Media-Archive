@@ -21,6 +21,14 @@ class AppState extends ChangeNotifier {
   static const streamingRefreshLaunches = 10;
   static const _streamingCacheKey = 'streamingProviders';
 
+  /// Identificatori dei filtri configurabili dalla sezione Impostazioni → Filtri.
+  static const filterTypeMovie = 'type_movie';
+  static const filterTypeTv = 'type_tv';
+  static const filterLoan = 'loan';
+  static const filterNotArchived = 'not_archived';
+  static const filterLostMedia = 'lost_media';
+  static String filterFormat(String format) => 'format:$format';
+
   List<MediaItem> items = [];
   List<String> formats = List.of(defaultFormats);
   String apiKey = '';
@@ -32,6 +40,9 @@ class AppState extends ChangeNotifier {
   bool darkTheme = true;
   int launchCount = 0;
   Map<String, dynamic> _streamingCache = {};
+  /// Filtri disattivati in Impostazioni → Filtri (per impostazione predefinita
+  /// sono tutti attivi, compresi i formati aggiunti in seguito).
+  Set<String> disabledFilters = {};
 
   late SharedPreferences _p;
 
@@ -52,6 +63,8 @@ class AppState extends ChangeNotifier {
         _p.getString('mediaLanguage') ?? languageNameFromCode(sysCode);
     streamingCountry = _p.getString('streamingCountry') ??
         _defaultCountryFromLanguage(tmdbLang);
+    disabledFilters =
+        (_p.getStringList('disabledFilters') ?? const []).toSet();
 
     final rawCache = _p.getString(_streamingCacheKey);
     if (rawCache != null && rawCache.isNotEmpty) {
@@ -118,6 +131,7 @@ class AppState extends ChangeNotifier {
     await _p.setString('tmdbLang', tmdbLang);
     await _p.setString('mediaLanguage', mediaLanguage);
     await _p.setString('streamingCountry', streamingCountry);
+    await _p.setStringList('disabledFilters', disabledFilters.toList());
     await _p.setBool('reduceResources', reduceResources);
     await _p.setBool('darkTheme', darkTheme);
     await _saveStreamingCache();
@@ -249,6 +263,25 @@ class AppState extends ChangeNotifier {
 
   void removeFormat(String f) {
     formats.remove(f);
+    disabledFilters.remove(AppState.filterFormat(f));
+    _commit();
+  }
+
+  /// True se il filtro deve essere mostrato nella barra dell'archivio.
+  bool isFilterEnabled(String id) => !disabledFilters.contains(id);
+
+  void setFilterEnabled(String id, bool enabled) {
+    if (enabled) {
+      disabledFilters.remove(id);
+    } else {
+      disabledFilters.add(id);
+    }
+    _commit();
+  }
+
+  void enableAllFilters() {
+    if (disabledFilters.isEmpty) return;
+    disabledFilters.clear();
     _commit();
   }
 

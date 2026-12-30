@@ -248,6 +248,13 @@ class AppStrings {
             'scheda verificata su TMDB, insieme a Nuvio e Stremio.':
         'CRTodi and Kodi are available as platforms on every '
             'TMDB-verified title, alongside Nuvio and Stremio.',
+    'Filtri': 'Filters',
+    'Scegli quali filtri mostrare nella barra di ricerca dell’archivio. '
+            'I nuovi formati aggiunti compaiono qui automaticamente.':
+        'Choose which filters to show in the library search bar. '
+            'Newly added formats appear here automatically.',
+    'Formati': 'Formats',
+    'Mostra tutti i filtri': 'Show all filters',
   };
 
   static String translate(String value) {

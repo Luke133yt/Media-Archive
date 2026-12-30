@@ -34,6 +34,7 @@ These screenshots show the app with sample data. Avoid adding personal notes, ba
 - **CRTodi:** a dedicated in-app section sponsors **CRTodi**, the open-source Kodi alternative with a CRT soul. It highlights its features (Kodi video add-ons, CRT/VHS filters, YourTV/GuideTV, Trakt/TMDB/LiveTV, history sync and multi-platform support) and offers a one-tap **Open CRTodi** button that launches the app if already installed or opens the GitHub releases page, plus links to the repository and releases.
 - Optional **Stremio / Nuvio addon** (`stremio_addon/`) that lists your physical collection and flags owned titles with format (DVD, Blu-ray, VHS…).
 - Track physical formats such as DVD, Blu-ray, VHS, LaserDisc, HD-DVD, CED and custom formats.
+- **Configurable library filters:** in **Settings → Filters** choose with checkboxes which filters appear in the library filter bar (Movie, TV series, On loan, Not archived, Lost Media and each format). Newly added formats automatically appear in the filter list and can be toggled like the others.
 - Save region, language, price, barcode, notes, personal review and half-star rating; rate physical copy quality with half-disc steps.
 - Mark a title as watched, archived on your server, or **Lost Media**. Search and filter the collection, including a Lost Media filter.
 - Track loans, borrowers and return dates, with home page reminders for upcoming and overdue returns.

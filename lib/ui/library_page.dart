@@ -82,12 +82,25 @@ class _LibraryPageState extends State<LibraryPage> {
 
   List<MediaItem> _filtered(AppState s) {
     final q = _q.trim().toLowerCase();
+    final typeFilter = _type == null
+        ? null
+        : (_type == 'movie' ? AppState.filterTypeMovie : AppState.filterTypeTv);
+    final typeActive = typeFilter != null && s.isFilterEnabled(typeFilter);
+    final format = _format;
+    final formatActive = format != null &&
+        s.items.any((i) => i.format == format) &&
+        s.isFilterEnabled(AppState.filterFormat(format));
+    final loanActive = _loanedOnly && s.isFilterEnabled(AppState.filterLoan);
+    final notArchivedActive =
+        _notArchived && s.isFilterEnabled(AppState.filterNotArchived);
+    final lostActive =
+        _lostMediaOnly && s.isFilterEnabled(AppState.filterLostMedia);
     final list = s.items.where((i) {
-      if (_type != null && i.type != _type) return false;
-      if (_format != null && i.format != _format) return false;
-      if (_loanedOnly && i.loan == null) return false;
-      if (_notArchived && i.archived) return false;
-      if (_lostMediaOnly && !i.lostMedia) return false;
+      if (typeActive && i.type != _type) return false;
+      if (formatActive && i.format != format) return false;
+      if (loanActive && i.loan == null) return false;
+      if (notArchivedActive && i.archived) return false;
+      if (lostActive && !i.lostMedia) return false;
       if (q.isEmpty) return true;
       return i.title.toLowerCase().contains(q) ||
           i.originalTitle.toLowerCase().contains(q) ||
@@ -119,6 +132,27 @@ class _LibraryPageState extends State<LibraryPage> {
     final s = context.watch<AppState>();
     final list = _filtered(s);
     final usedFormats = s.items.map((e) => e.format).toSet().toList()..sort();
+    final filterChips = <Widget>[
+      if (s.isFilterEnabled(AppState.filterTypeMovie))
+        _chip('Film', _type == 'movie',
+            (v) => setState(() => _type = v ? 'movie' : null)),
+      if (s.isFilterEnabled(AppState.filterTypeTv))
+        _chip('Serie TV', _type == 'tv',
+            (v) => setState(() => _type = v ? 'tv' : null)),
+      if (s.isFilterEnabled(AppState.filterLoan))
+        _chip('In prestito', _loanedOnly,
+            (v) => setState(() => _loanedOnly = v)),
+      if (s.isFilterEnabled(AppState.filterNotArchived))
+        _chip('Non archiviati', _notArchived,
+            (v) => setState(() => _notArchived = v)),
+      if (s.isFilterEnabled(AppState.filterLostMedia))
+        _chip('Lost Media', _lostMediaOnly,
+            (v) => setState(() => _lostMediaOnly = v)),
+      for (final f in usedFormats)
+        if (s.isFilterEnabled(AppState.filterFormat(f)))
+          _chip(f, _format == f,
+              (v) => setState(() => _format = v ? f : null)),
+    ];
     final reminderLimit =
         DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 3));
     final loanReminders = s.items.where((item) {
@@ -254,28 +288,16 @@ class _LibraryPageState extends State<LibraryPage> {
               ]),
             ),
           ),
-          SizedBox(
-            height: 52,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              children: [
-                _chip('Film', _type == 'movie',
-                    (v) => setState(() => _type = v ? 'movie' : null)),
-                _chip('Serie TV', _type == 'tv',
-                    (v) => setState(() => _type = v ? 'tv' : null)),
-                _chip('In prestito', _loanedOnly,
-                    (v) => setState(() => _loanedOnly = v)),
-                _chip('Non archiviati', _notArchived,
-                    (v) => setState(() => _notArchived = v)),
-                _chip('Lost Media', _lostMediaOnly,
-                    (v) => setState(() => _lostMediaOnly = v)),
-                for (final f in usedFormats)
-                  _chip(f, _format == f,
-                      (v) => setState(() => _format = v ? f : null)),
-              ],
+          if (filterChips.isNotEmpty)
+            SizedBox(
+              height: 52,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                children: filterChips,
+              ),
             ),
-          ),
           Expanded(
             child: list.isEmpty
                 ? Center(
