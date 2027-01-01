@@ -65,6 +65,13 @@
 		<string>stremio</string>
 		<string>crtodi</string>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Media Archive usa la rete locale per trasferire il CSV della libreria tra dispositivi via Wi-Fi.</string>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

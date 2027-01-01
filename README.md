@@ -40,6 +40,7 @@ These screenshots show the app with sample data. Avoid adding personal notes, ba
 - Track loans, borrowers and return dates, with home page reminders for upcoming and overdue returns.
 - **Movie Night:** import a friend's CSV into a temporary, searchable collection. It is kept separate from your own library and is not saved after leaving the session.
 - Import and export CSV; import JSON/CSV/XML, including Filmotech files; create a full JSON backup.
+- **Wi-Fi CSV transfer:** open the transfer window on both devices on the same Wi-Fi/LAN, pick the other device (discovered automatically or added by IP address), enter the 4-digit code shown on that device, and send or receive your library CSV between PC and phone in seconds.
 - Choose the light or dark theme, reduce animated background effects, and check GitHub for new releases.
 - Switch the interface between English and Italian. English is selected by default; TMDB data language remains a separate setting.
 

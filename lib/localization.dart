@@ -107,9 +107,39 @@ class AppStrings {
     'Controlla aggiornamenti': 'Check for updates',
     'Backup e importazione': 'Backup and import',
     'Il backup JSON contiene tutto (titoli, recensioni, prestiti, formati). '
-            'L’import accetta backup JSON, CSV e XML (anche da Filmotech).':
+            'L\'import accetta backup JSON, CSV e XML (anche da Filmotech). '
+            'Con il trasferimento Wi-Fi CSV puoi passare la tua libreria tra '
+            'PC e cellulare sulla stessa rete usando il codice a 4 cifre.':
         'The JSON backup contains everything (titles, reviews, loans, formats). '
-            'Import supports JSON, CSV and XML files, including Filmotech exports.',
+            'Import supports JSON, CSV and XML files, including Filmotech '
+            'exports. With Wi-Fi CSV transfer you can move your library between '
+            'PC and phone on the same network using the 4-digit code.',
+    'Trasferimento CSV via Wi-Fi': 'CSV transfer over Wi-Fi',
+    'Trasferimento Wi-Fi CSV': 'Wi-Fi CSV transfer',
+    'Il tuo codice': 'Your code',
+    'Rete non disponibile': 'Network unavailable',
+    'Apri questa finestra su entrambi i dispositivi. Seleziona l’altro '
+            'dispositivo, digita il codice mostrato su QUEL dispositivo e '
+            'scegli se inviare o ricevere il CSV.':
+        'Open this window on both devices. Pick the other device, type the '
+            'code shown on THAT device and choose whether to send or receive '
+            'the CSV.',
+    'Dispositivi sulla stessa rete': 'Devices on this network',
+    'Nessun altro dispositivo trovato.': 'No other device found yet.',
+    'Cerca': 'Scan',
+    'Aggiungi per indirizzo IP': 'Add by IP address',
+    'Invia il mio CSV': 'Send my CSV',
+    'Scarica il loro CSV': 'Get their CSV',
+    'Indirizzo IP dell’altro dispositivo': 'Other device IP address',
+    'Conferma': 'Confirm',
+    'Il trasferimento Wi-Fi non è disponibile su questa piattaforma.':
+        'Wi-Fi transfer is not available on this platform.',
+    'Inserisci un indirizzo': 'Enter an address',
+    'Quel dispositivo non usa Media Archive':
+        'That device is not running Media Archive',
+    'Codice errato': 'Wrong code',
+    'Un altro dispositivo ha scaricato la tua libreria':
+        'Another device downloaded your library',
     'Backup JSON': 'JSON backup',
     'Esporta CSV': 'Export CSV',
     'Importa file': 'Import file',
@@ -294,6 +324,38 @@ class AppStrings {
     if (archivedOn != null) return 'Archived on ${archivedOn.group(1)}';
     final watchedOn = RegExp(r'^Visto il (.*)$').firstMatch(value);
     if (watchedOn != null) return 'Watched on ${watchedOn.group(1)}';
+    final codeShownOn = RegExp(r'^Codice mostrato su (.*)$').firstMatch(value);
+    if (codeShownOn != null) return 'Code shown on ${codeShownOn.group(1)}';
+    final csvSent = RegExp(r'^CSV inviato: (\d+) titoli$').firstMatch(value);
+    if (csvSent != null) return 'CSV sent: ${csvSent.group(1)} titles';
+    final csvDownloaded =
+        RegExp(r'^CSV scaricato: (\d+) titoli$').firstMatch(value);
+    if (csvDownloaded != null) {
+      return 'CSV downloaded: ${csvDownloaded.group(1)} titles';
+    }
+    final transferError = RegExp(r'^Errore (\d+)$').firstMatch(value);
+    if (transferError != null) return 'Error ${transferError.group(1)}';
+    final unreachable =
+        RegExp(r'^Impossibile raggiungere (.*)$').firstMatch(value);
+    if (unreachable != null) {
+      return 'Could not reach ${unreachable.group(1)}';
+    }
+    final noDevice = RegExp(
+            r'^Nessun dispositivo Media Archive trovato a (.*)\. Apri il trasferimento Wi-Fi sull’altro dispositivo\.$')
+        .firstMatch(value);
+    if (noDevice != null) {
+      return 'No Media Archive device found at ${noDevice.group(1)}. '
+          'Open Wi-Fi transfer on the other device.';
+    }
+    final portError = RegExp(r'^Impossibile aprire la porta (\d+): (.*)$')
+        .firstMatch(value);
+    if (portError != null) {
+      return 'Could not open port ${portError.group(1)}: ${portError.group(2)}';
+    }
+    final csvReceived = RegExp(r'^CSV ricevuto da (.*)$').firstMatch(value);
+    if (csvReceived != null) {
+      return 'CSV received from ${csvReceived.group(1)}';
+    }
     final returnBy = RegExp(r'^Da restituire entro il (.*)$').firstMatch(value);
     if (returnBy != null) return 'Return by ${returnBy.group(1)}';
     final confirmDelete = RegExp(r'^"(.*)" verrà eliminato dal tuo archivio\.$')

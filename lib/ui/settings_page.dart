@@ -13,8 +13,10 @@ import '../store.dart';
 import '../streaming_countries.dart';
 import '../tmdb.dart';
 import '../update_service.dart';
+import '../wifi_transfer.dart' show WifiReceivedCsv;
 import 'format_icon.dart';
 import 'glass.dart';
+import 'wifi_transfer_dialog.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -183,11 +185,25 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _import() async {
+    final picked = await IoService.pickText();
+    if (picked == null) return;
+    await _importContent(picked.$1, picked.$2);
+  }
+
+  Future<void> _openWifiTransfer() async {
+    final received = await showDialog<WifiReceivedCsv>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const WifiTransferDialog(),
+    );
+    if (received == null || !mounted) return;
+    await _importContent(received.fileName, received.content);
+  }
+
+  Future<void> _importContent(String fileName, String content) async {
     final s = context.read<AppState>();
     try {
-      final picked = await IoService.pickText();
-      if (picked == null) return;
-      final parsed = IoService.parseAny(picked.$1, picked.$2);
+      final parsed = IoService.parseAny(fileName, content);
       if (parsed.items.isEmpty) {
         _snack('Nessun titolo trovato nel file.');
         return;
@@ -318,10 +334,10 @@ class _SettingsPageState extends State<SettingsPage> {
           }.toList(),
           replace: mode == 'replace',
           allowDuplicates:
-              picked.$1.toLowerCase().endsWith('.json') || parsed.isTmdbJson);
+              fileName.toLowerCase().endsWith('.json') || parsed.isTmdbJson);
       if (mounted) setState(() => _unmatched = unmatched);
       final isJsonImport =
-          picked.$1.toLowerCase().endsWith('.json') || parsed.isTmdbJson;
+          fileName.toLowerCase().endsWith('.json') || parsed.isTmdbJson;
       final summary = isJsonImport
           ? 'Importati ${importResult.added} titoli dal ${parsed.isTmdbJson ? 'JSON TMDB' : 'file JSON'}.'
           : searchTmdb
@@ -882,7 +898,9 @@ class _SettingsPageState extends State<SettingsPage> {
               const SectionTitle('Backup e importazione'),
               Text(
                 'Il backup JSON contiene tutto (titoli, recensioni, prestiti, formati). '
-                'L\'import accetta backup JSON, CSV e XML (anche da Filmotech).',
+                'L\'import accetta backup JSON, CSV e XML (anche da Filmotech). '
+                'Con il trasferimento Wi-Fi CSV puoi passare la tua libreria tra '
+                'PC e cellulare sulla stessa rete usando il codice a 4 cifre.',
                 style: TextStyle(
                     color: adaptiveTextColor(context, opacity: .7),
                     fontSize: 13),
@@ -903,6 +921,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   onPressed: _import,
                   icon: const Icon(Icons.file_open_outlined),
                   label: const Text('Importa file'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _openWifiTransfer,
+                  icon: const Icon(Icons.wifi_tethering),
+                  label: const Text('Trasferimento Wi-Fi CSV'),
                 ),
               ]),
             ],
@@ -1084,7 +1107,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 20),
         Center(
           child: Text(
-            'Media Archive 1.17\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
+            'Media Archive 1.18\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: adaptiveTextColor(context, opacity: .38), fontSize: 11),
