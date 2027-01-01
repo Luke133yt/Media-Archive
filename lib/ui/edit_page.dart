@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart' hide Text;
-import '../localization.dart' show AppStrings, Text;
+import '../localization.dart'
+    show AppStrings, Text, formatLocalizedDateTime;
 import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -354,10 +355,21 @@ class _EditPageState extends State<EditPage> {
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Archiviato sul server'),
-                      subtitle: const Text(
-                          'Hai già copiato questo media sul tuo archivio locale'),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                              'Hai già copiato questo media sul tuo archivio locale'),
+                          if (_m.archivedAt != null)
+                            Text(
+                                'Archiviato il ${formatLocalizedDateTime(_m.archivedAt!)}'),
+                        ],
+                      ),
                       value: _m.archived,
-                      onChanged: (v) => setState(() => _m.archived = v),
+                      onChanged: (v) => setState(() {
+                        _m.archived = v;
+                        _m.archivedAt = v ? DateTime.now() : null;
+                      }),
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
@@ -372,8 +384,15 @@ class _EditPageState extends State<EditPage> {
                       contentPadding: EdgeInsets.zero,
                       secondary: const Icon(Icons.visibility_outlined),
                       title: const Text('Già visto'),
+                      subtitle: _m.watchedAt == null
+                          ? null
+                          : Text(
+                              'Visto il ${formatLocalizedDateTime(_m.watchedAt!)}'),
                       value: _m.watched,
-                      onChanged: (v) => setState(() => _m.watched = v),
+                      onChanged: (v) => setState(() {
+                        _m.watched = v;
+                        _m.watchedAt = v ? DateTime.now() : null;
+                      }),
                     ),
                     TextFormField(
                       controller: _notes,

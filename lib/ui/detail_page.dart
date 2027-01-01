@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' hide Text;
-import '../localization.dart' show AppStrings, Text;
+import '../localization.dart' show AppStrings, Text, formatLocalizedDateTime;
 import 'app_snack.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -196,8 +196,10 @@ class _DetailPageState extends State<DetailPage> {
         ..price = current.price
         ..barcode = current.barcode
         ..archived = current.archived
+        ..archivedAt = current.archivedAt
         ..lostMedia = current.lostMedia
         ..watched = current.watched
+        ..watchedAt = current.watchedAt
         ..notes = current.notes
         ..myRating = current.myRating
         ..qualityRating = current.qualityRating
@@ -511,8 +513,14 @@ class _DetailPageState extends State<DetailPage> {
                     child: SwitchListTile(
                       secondary: const Icon(Icons.dns_outlined),
                       title: const Text('Archiviato sul server'),
+                      subtitle: m.archivedAt == null
+                          ? null
+                          : Text(
+                              'Archiviato il ${formatLocalizedDateTime(m.archivedAt!)}'),
                       value: m.archived,
-                      onChanged: (v) => state.upsert(m.clone()..archived = v),
+                      onChanged: (v) => state.upsert(m.clone()
+                        ..archived = v
+                        ..archivedAt = v ? DateTime.now() : null),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -534,8 +542,14 @@ class _DetailPageState extends State<DetailPage> {
                     child: SwitchListTile(
                       secondary: const Icon(Icons.visibility_outlined),
                       title: const Text('Già visto'),
+                      subtitle: m.watchedAt == null
+                          ? null
+                          : Text(
+                              'Visto il ${formatLocalizedDateTime(m.watchedAt!)}'),
                       value: m.watched,
-                      onChanged: (v) => state.upsert(m.clone()..watched = v),
+                      onChanged: (v) => state.upsert(m.clone()
+                        ..watched = v
+                        ..watchedAt = v ? DateTime.now() : null),
                     ),
                   ),
                   const SizedBox(height: 12),

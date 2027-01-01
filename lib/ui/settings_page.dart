@@ -291,8 +291,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 ..price = source.price
                 ..barcode = source.barcode
                 ..archived = source.archived
+                ..archivedAt = source.archivedAt
                 ..lostMedia = source.lostMedia
                 ..watched = source.watched
+                ..watchedAt = source.watchedAt
                 ..notes = source.notes
                 ..myRating = source.myRating
                 ..qualityRating = source.qualityRating
@@ -598,8 +600,10 @@ class _SettingsPageState extends State<SettingsPage> {
                                     ..price = source.price
                                     ..barcode = source.barcode
                                     ..archived = source.archived
+                                    ..archivedAt = source.archivedAt
                                     ..lostMedia = source.lostMedia
                                     ..watched = source.watched
+                                    ..watchedAt = source.watchedAt
                                     ..notes = source.notes
                                     ..myRating = source.myRating
                                     ..qualityRating = source.qualityRating
@@ -1080,7 +1084,7 @@ class _SettingsPageState extends State<SettingsPage> {
         const SizedBox(height: 20),
         Center(
           child: Text(
-            'Media Archive 1.16\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
+            'Media Archive 1.17\nQuesto prodotto usa l\'API di TMDB ma non è approvato o certificato da TMDB.',
             textAlign: TextAlign.center,
             style: TextStyle(
                 color: adaptiveTextColor(context, opacity: .38), fontSize: 11),

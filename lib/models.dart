@@ -148,8 +148,10 @@ class MediaItem {
   double? price;
   String barcode;
   bool archived;
+  DateTime? archivedAt;
   bool lostMedia;
   bool watched;
+  DateTime? watchedAt;
   String notes;
 
   // Tuoi giudizi
@@ -189,8 +191,10 @@ class MediaItem {
     this.price,
     this.barcode = '',
     this.archived = false,
+    this.archivedAt,
     this.lostMedia = false,
     this.watched = false,
+    this.watchedAt,
     this.notes = '',
     this.myRating,
     this.qualityRating,
@@ -232,8 +236,10 @@ class MediaItem {
         'price': price,
         'barcode': barcode,
         'archived': archived,
+        'archivedAt': archivedAt?.toIso8601String(),
         'lostMedia': lostMedia,
         'watched': watched,
+        'watchedAt': watchedAt?.toIso8601String(),
         'notes': notes,
         // Mantiene compatibilità con le versioni precedenti (scala 0-10).
         'myRating': myRating == null ? null : myRating! * 2,
@@ -275,8 +281,10 @@ class MediaItem {
         price: (j['price'] as num?)?.toDouble(),
         barcode: (j['barcode'] ?? '').toString(),
         archived: j['archived'] == true,
+        archivedAt: DateTime.tryParse((j['archivedAt'] ?? '').toString()),
         lostMedia: j['lostMedia'] == true,
         watched: j['watched'] == true,
+        watchedAt: DateTime.tryParse((j['watchedAt'] ?? '').toString()),
         notes: (j['notes'] ?? '').toString(),
         myRating: j.containsKey('myRating5')
             ? (j['myRating5'] as num?)?.toDouble()

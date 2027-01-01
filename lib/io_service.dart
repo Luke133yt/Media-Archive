@@ -98,8 +98,10 @@ class IoService {
     'price',
     'barcode',
     'archived',
+    'archived_at',
     'lost_media',
     'watched',
+    'watched_at',
     'genres',
     'director',
     'runtime',
@@ -129,8 +131,10 @@ class IoService {
         i.price ?? '',
         i.barcode,
         i.archived ? 1 : 0,
+        i.archivedAt?.toIso8601String() ?? '',
         i.lostMedia ? 1 : 0,
         i.watched ? 1 : 0,
+        i.watchedAt?.toIso8601String() ?? '',
         i.genres.join('; '),
         i.director ?? '',
         i.runtime ?? '',
@@ -488,10 +492,14 @@ class IoService {
             .toLowerCase();
     final archived =
         ['1', 'true', 'si', 'sì', 'yes', 'x', 'y'].contains(archivedStr);
+    final archivedAt = DateTime.tryParse(
+        _pick(rec, ['archivedat', 'archiviatoil', 'archivadofecha']) ?? '');
     final watchedStr =
         (_pick(rec, ['watched', 'visto', 'visionato']) ?? '').toLowerCase();
     final watched =
         ['1', 'true', 'si', 'sì', 'yes', 'x', 'y'].contains(watchedStr);
+    final watchedAt = DateTime.tryParse(
+        _pick(rec, ['watchedat', 'vistoil', 'visionatofecha']) ?? '');
     final lostMediaStr =
         (_pick(rec, ['lostmedia', 'lost_media', 'lost', 'perso', 'lostfilm']) ??
                 '')
@@ -553,8 +561,10 @@ class IoService {
       price: price,
       barcode: _pick(rec, ['barcode', 'ean', 'upc', 'codigodebarras']) ?? '',
       archived: archived,
+      archivedAt: archivedAt,
       lostMedia: lostMedia,
       watched: watched,
+      watchedAt: watchedAt,
       notes: _pick(rec, ['notes', 'note', 'notas', 'comentarios']) ?? '',
       myRating: currentRating != null
           ? ratingValue

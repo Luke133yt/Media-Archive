@@ -1,4 +1,11 @@
 import 'package:flutter/material.dart' as m;
+import 'package:intl/intl.dart';
+
+/// Formats an archived/watched timestamp using the active interface language.
+String formatLocalizedDateTime(DateTime value) {
+  final locale = AppStrings.language == 'en' ? 'en_US' : 'it_IT';
+  return DateFormat('d MMM yyyy, HH:mm', locale).format(value.toLocal());
+}
 
 /// Lightweight UI translations. Metadata supplied by TMDB and user content
 /// are deliberately left untouched.
@@ -283,6 +290,10 @@ class AppStrings {
     }
     final since = RegExp(r'^Dal (.*)$').firstMatch(value);
     if (since != null) return 'Since ${since.group(1)}';
+    final archivedOn = RegExp(r'^Archiviato il (.*)$').firstMatch(value);
+    if (archivedOn != null) return 'Archived on ${archivedOn.group(1)}';
+    final watchedOn = RegExp(r'^Visto il (.*)$').firstMatch(value);
+    if (watchedOn != null) return 'Watched on ${watchedOn.group(1)}';
     final returnBy = RegExp(r'^Da restituire entro il (.*)$').firstMatch(value);
     if (returnBy != null) return 'Return by ${returnBy.group(1)}';
     final confirmDelete = RegExp(r'^"(.*)" verrà eliminato dal tuo archivio\.$')
